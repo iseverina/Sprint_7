@@ -1,5 +1,10 @@
+package methods;
+
+import data.Courier;
+import data.CourierCredentials;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
+
 import static io.restassured.RestAssured.given;
 
 public class CourierClient {
@@ -16,11 +21,11 @@ public class CourierClient {
     }
 
     @Step("Логин курьера")
-        public Response login(CourierCredentials credentials) {
-            return given()
-                    .body(credentials)
-                    .when()
-                    .post(COURIER_LOGIN_PATH);
+    public Response login(CourierCredentials credentials) {
+        return given()
+                .body(credentials)
+                .when()
+                .post(COURIER_LOGIN_PATH);
     }
 
     @Step("Удаление курьера")

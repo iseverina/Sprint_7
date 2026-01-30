@@ -1,7 +1,10 @@
-import io.restassured.response.Response;
+import data.Courier;
+import data.CourierCredentials;
+import methods.CourierClient;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import utility.RestAssuredConfig;
 
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
