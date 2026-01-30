@@ -1,5 +1,7 @@
+import methods.OrderClient;
 import org.junit.Before;
 import org.junit.Test;
+import utility.RestAssuredConfig;
 
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.Matchers.greaterThan;

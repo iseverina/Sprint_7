@@ -1,8 +1,12 @@
 import static org.hamcrest.CoreMatchers.equalTo;
 
+import data.Courier;
+import data.CourierCredentials;
+import methods.CourierClient;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import utility.RestAssuredConfig;
 
 import static org.hamcrest.Matchers.greaterThan;
 
@@ -10,10 +14,30 @@ public class CourierLoginTest {
     private CourierClient courierClient;
     private Integer courierId;
 
+    private String login;
+    private String password;
+
     @Before
     public void setUp() {
         RestAssuredConfig.setup();
         courierClient = new CourierClient();
+
+        login = "yulia_login_" + System.currentTimeMillis();
+        password = "5050";
+
+        Courier courier = new Courier(login, password, "Yulia_courier");
+        courierClient.create(courier)
+                .then()
+                .statusCode(201)
+                .body("ok", equalTo(true));
+
+        courierId = courierClient.login(new CourierCredentials(login, password))
+                .then()
+                .statusCode(200)
+                .body("id", greaterThan(0))
+                .extract()
+                .path("id");
+
     }
 
     @After
@@ -25,26 +49,15 @@ public class CourierLoginTest {
 
     @Test
     public void courierCanLogin() {
-        String login = "yulia_login" + System.currentTimeMillis();
-        String password = "5050";
-
-        Courier courier = new Courier(login, password, "Yulia_courier");
-        courierClient.create(courier).then().statusCode(201);
-
-        CourierCredentials credentials = new CourierCredentials(login, password);
-
-        courierClient.login(credentials)
+        courierClient.login(new CourierCredentials(login, password))
                 .then()
                 .statusCode(200)
-                .body("id", greaterThan(0))
-                .extract()
-                .path("id");
+                .body("id", greaterThan(0));
     }
 
     @Test
     public void courierCannotLoginWithoutLogin() {
-        CourierCredentials credentials = new CourierCredentials(null, "5050");
-        courierClient.login(credentials)
+        courierClient.login(new CourierCredentials(null, password))
                 .then()
                 .statusCode(400)
                 .body("message", equalTo("Недостаточно данных для входа"));
@@ -52,8 +65,7 @@ public class CourierLoginTest {
 
     @Test
     public void courierCannotLoginWithoutPassword() {
-        CourierCredentials credentials = new CourierCredentials("yulia_login", null);
-        courierClient.login(credentials)
+        courierClient.login(new CourierCredentials(login, null))
                 .then()
                 .statusCode(400)
                 .body("message", equalTo("Недостаточно данных для входа"));
@@ -61,33 +73,16 @@ public class CourierLoginTest {
 
     @Test
     public void courierCannotLoginWithWrongPassword() {
-        String login = "yulia_wrong" + System.currentTimeMillis();
-        String password = "4040";
-
-        Courier courier = new Courier(login, password, "Yulia_courier");
-        courierClient.create(courier).then().statusCode(201);
-
-        CourierCredentials credentials = new CourierCredentials(login, "6060");
-
-        courierClient.login(credentials)
+        courierClient.login(new CourierCredentials(login, "wrong_password"))
                 .then()
                 .statusCode(404)
                 .body("message", equalTo("Учетная запись не найдена"));
 
-        courierId = courierClient.login(new CourierCredentials(login, password))
-                .then()
-                .statusCode(200)
-                .body("id", greaterThan(0))
-                .extract()
-                .path("id");
     }
 
     @Test
     public void courierCannotLoginIfUserDoesNotExist() {
-        CourierCredentials credentials =
-                new CourierCredentials("no_such_user", "5050");
-
-        courierClient.login(credentials)
+        courierClient.login(new CourierCredentials("no_such_user", password))
                 .then()
                 .statusCode(404)
                 .body("message", equalTo("Учетная запись не найдена"));

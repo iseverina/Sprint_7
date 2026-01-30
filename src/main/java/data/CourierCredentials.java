@@ -1,3 +1,5 @@
+package data;
+
 public class CourierCredentials {
     private String login;
     private String password;
